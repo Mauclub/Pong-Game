@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balkentennis</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #111;
+      color: white;
+      font-family: sans-serif;
+    }
+    canvas {
+      background: #000;
+      display: block;
+      border: 2px solid #fff;
+    }
+    #score {
+      position: absolute;
+      top: 10px;
+      text-align: center;
+      width: 100%;
+      font-size: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div id="score">0 : 0</div>
+  <canvas id="gameCanvas" width="600" height="400"></canvas>
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let paddleHeight = 80, paddleWidth = 10;
+    let leftPaddleY = canvas.height / 2 - paddleHeight / 2;
+    let rightPaddleY = canvas.height / 2 - paddleHeight / 2;
+
+    let ballX = canvas.width / 2, ballY = canvas.height / 2;
+    let ballSize = 10;
+    let ballSpeedX = 4, ballSpeedY = 2;
+
+    let leftScore = 0, rightScore = 0;
+    let paused = false;
+
+    function drawPaddle(x, y) {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(x, y, paddleWidth, paddleHeight);
+    }
+
+    function drawBall() {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(ballX, ballY, ballSize, ballSize);
+    }
+
+    function resetBall() {
+      ballX = canvas.width / 2;
+      ballY = canvas.height / 2;
+      ballSpeedX = (Math.random() > 0.5 ? 4 : -4);
+      ballSpeedY = 2 * (Math.random() > 0.5 ? 1 : -1);
+    }
+
+    function increaseSpeed() {
+      if (ballSpeedX > 0) {
+        ballSpeedX += 0.3;
+      } else {
+        ballSpeedX -= 0.3;
+      }
+      if (ballSpeedY > 0) {
+        ballSpeedY += 0.2;
+      } else {
+        ballSpeedY -= 0.2;
+      }
+    }
+
+    function draw() {
+      if (paused) {
+        ctx.fillStyle = "rgba(0,0,0,0.5)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#fff";
+        ctx.font = "30px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("PAUSE", canvas.width / 2, canvas.height / 2);
+        return;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawPaddle(0, leftPaddleY);
+      drawPaddle(canvas.width - paddleWidth, rightPaddleY);
+      drawBall();
+
+      ballX += ballSpeedX;
+      ballY += ballSpeedY;
+
+      if (ballY <= 0 || ballY + ballSize >= canvas.height) {
+        ballSpeedY = -ballSpeedY;
+      }
+
+      if (ballX <= paddleWidth) {
+        if (ballY + ballSize > leftPaddleY && ballY < leftPaddleY + paddleHeight) {
+          let hitPos = (ballY - leftPaddleY) / paddleHeight - 0.5;
+          ballSpeedY = hitPos * 8;
+          ballSpeedX = -ballSpeedX;
+          increaseSpeed();
+        } else {
+          rightScore++;
+          resetBall();
+        }
+      }
+
+      if (ballX + ballSize >= canvas.width - paddleWidth) {
+        if (ballY + ballSize > rightPaddleY && ballY < rightPaddleY + paddleHeight) {
+          let hitPos = (ballY - rightPaddleY) / paddleHeight - 0.5;
+          ballSpeedY = hitPos * 8;
+          ballSpeedX = -ballSpeedX;
+          increaseSpeed();
+        } else {
+          leftScore++;
+          resetBall();
+        }
+      }
+
+      document.getElementById("score").innerText = `${leftScore} : ${rightScore}`;
+
+      let errorMargin = 30;
+      if (rightPaddleY + paddleHeight / 2 < ballY - errorMargin) {
+        rightPaddleY += 3;
+      } else if (rightPaddleY + paddleHeight / 2 > ballY + errorMargin) {
+        rightPaddleY -= 3;
+      }
+
+      if (rightPaddleY < 0) rightPaddleY = 0;
+      if (rightPaddleY + paddleHeight > canvas.height) rightPaddleY = canvas.height - paddleHeight;
+    }
+
+    document.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      leftPaddleY = e.clientY - rect.top - paddleHeight / 2;
+      if (leftPaddleY < 0) leftPaddleY = 0;
+      if (leftPaddleY + paddleHeight > canvas.height) leftPaddleY = canvas.height - paddleHeight;
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        paused = !paused;
+      }
+    });
+
+    setInterval(draw, 1000 / 60);
+  </script>
+</body>
+</html>
