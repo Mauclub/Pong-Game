@@ -14,27 +14,51 @@
       background: #111;
       color: white;
       font-family: sans-serif;
+      flex-direction: column;
     }
     canvas {
       background: #000;
-      display: block;
+      display: none;
       border: 2px solid #fff;
     }
     #score {
+      display: none;
       position: absolute;
       top: 10px;
       text-align: center;
       width: 100%;
       font-size: 24px;
     }
+    #startMenu {
+      text-align: center;
+    }
+    #startMenu input {
+      padding: 8px;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+    #startMenu button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <div id="score">0 : 0</div>
+  <div id="startMenu">
+    <h1>Balkentennis</h1>
+    <p>Bitte gib deinen Namen ein:</p>
+    <input type="text" id="playerName" placeholder="Dein Name" /> <br />
+    <button onclick="startGame()">Start</button>
+  </div>
+
+  <div id="score"></div>
   <canvas id="gameCanvas" width="600" height="400"></canvas>
+
   <script>
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
+    const scoreDiv = document.getElementById("score");
 
     let paddleHeight = 80, paddleWidth = 10;
     let leftPaddleY = canvas.height / 2 - paddleHeight / 2;
@@ -46,6 +70,8 @@
 
     let leftScore = 0, rightScore = 0;
     let paused = false;
+    let player = "Spieler";
+    let opponent = "Computer";
 
     function drawPaddle(x, y) {
       ctx.fillStyle = "#fff";
@@ -125,7 +151,7 @@
         }
       }
 
-      document.getElementById("score").innerText = `${leftScore} : ${rightScore}`;
+      scoreDiv.innerText = `${player} ${leftScore} : ${rightScore} ${opponent}`;
 
       let errorMargin = 30;
       if (rightPaddleY + paddleHeight / 2 < ballY - errorMargin) {
@@ -151,7 +177,17 @@
       }
     });
 
-    setInterval(draw, 1000 / 60);
+    function startGame() {
+      const nameInput = document.getElementById("playerName").value.trim();
+      if (nameInput) player = nameInput;
+
+      document.getElementById("startMenu").style.display = "none";
+      canvas.style.display = "block";
+      scoreDiv.style.display = "block";
+
+      setInterval(draw, 1000 / 60);
+    }
   </script>
 </body>
 </html>
+
